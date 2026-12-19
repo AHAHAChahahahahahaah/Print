@@ -438,6 +438,32 @@ aside {
   place-items: center;
   padding: 18px;
 }
+.dialog .row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--sub) 22%, transparent);
+  border-radius: 0;
+  color: var(--sub);
+  text-align: left;
+  cursor: pointer;
+}
+.dialog .row span:first-child {
+  color: #fafaff;
+  margin-right: auto;
+}
+.dialog .row small {
+  color: var(--sub);
+  font-size: 0.95em;
+}
+.dialog .row .chev {
+  color: var(--sub);
+  flex-shrink: 0;
+}
 .dialog input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
