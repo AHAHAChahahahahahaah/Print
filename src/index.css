@@ -783,9 +783,9 @@ progress {
       0 0 0 6px #101114;
     font-size: 16px;
   }
-  .shade {
+    .shade {
     place-items: end center;
-    padding: 8px 8px calc(12px + var(--kb));
+    padding: 8px 8px 12px;
   }
   .dialog,
   .more.dialog {
