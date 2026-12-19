@@ -600,7 +600,9 @@ function App() {
             <p>{job}</p>
             {running && (
               <>
-                <progress />
+                <div className="progress-bar" role="progressbar" aria-hidden="true">
+                  <span />
+                </div>
                 <button className="danger" onClick={cancel}>
                   Остановить
                 </button>
