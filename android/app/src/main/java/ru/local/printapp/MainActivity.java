@@ -16,6 +16,7 @@ import java.net.*;
 import java.util.*;
 import org.json.JSONObject;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
     WebView web;
@@ -63,7 +64,42 @@ public class MainActivity extends Activity {
             );
         }
 
-        setContentView(web);
+                FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xff101114);
+        root.addView(web, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ));
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            getWindow().setDecorFitsSystemWindows(false);
+        }
+        getWindow().setStatusBarColor(0xff101114);
+        getWindow().setNavigationBarColor(0xff101114);
+
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
+            applyWebInsets(view, insets);
+            return insets;
+        });
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            root.setWindowInsetsAnimationCallback(
+                new WindowInsetsAnimation.Callback(
+                    WindowInsetsAnimation.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE
+                ) {
+                    @Override
+                    public WindowInsets onProgress(
+                        WindowInsets insets,
+                        List<WindowInsetsAnimation> runningAnimations
+                    ) {
+                        applyWebInsets(root, insets);
+                        return insets;
+                    }
+                }
+            );
+        }
+
+        setContentView(root);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
         WebSettings settings = web.getSettings();
