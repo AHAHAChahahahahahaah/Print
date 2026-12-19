@@ -708,31 +708,6 @@ function App() {
             {dropdown("tray")}
             {dropdown("type")}
             {dropdown("quality")}
-            <h3>Цветокоррекция</h3>
-            {(["light", "contrast", "sat", "r", "g", "b"] as const).map(
-              (k, i) => (
-                <label key={k}>
-                  {
-                    [
-                      "Яркость",
-                      "Контраст",
-                      "Насыщенность",
-                      "Красный",
-                      "Зелёный",
-                      "Синий",
-                    ][i]
-                  }
-                  <input
-                    type="range"
-                    min={0}
-                    max={200}
-                    value={s[k]}
-                    onChange={(e) => patch({ [k]: +e.target.value })}
-                  />
-                  {s[k]}%
-                </label>
-              ),
-            )}
           </>
         );
       default:
