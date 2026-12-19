@@ -36,10 +36,10 @@ public class MainActivity extends Activity {
         known = getSharedPreferences("printers", MODE_PRIVATE);
 
         web = new WebView(this);
-        web.setBackgroundColor(0xff101114);
+        web.setBackgroundColor(0xff010102);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xff101114);
+        root.setBackgroundColor(0xff010102);
         root.addView(web, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT
@@ -48,8 +48,8 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             getWindow().setDecorFitsSystemWindows(false);
         }
-        getWindow().setStatusBarColor(0xff101114);
-        getWindow().setNavigationBarColor(0xff101114);
+        getWindow().setStatusBarColor(0xff010102);
+        getWindow().setNavigationBarColor(0xff010102);
 
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             applyWebInsets(view, insets);
