@@ -2,10 +2,13 @@ package ru.local.printapp;
 
 import android.app.Activity;
 import android.content.*;
+import android.graphics.Insets;
 import android.net.Uri;
 import android.net.nsd.*;
 import android.os.*;
 import android.util.Base64;
+import android.view.View;
+import android.view.WindowInsets;
 import android.webkit.*;
 import java.io.*;
 import java.net.*;
@@ -30,10 +33,37 @@ public class MainActivity extends Activity {
         web=new WebView(this);
         web.setBackgroundColor(0xff101114);
         web.setOnApplyWindowInsetsListener((view,insets)->{
-            view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
-            return insets.consumeSystemWindowInsets();
+            if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.R){
+                Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
+                Insets ime=insets.getInsets(WindowInsets.Type.ime());
+                int bottom=Math.max(bars.bottom,ime.bottom);
+                view.setPadding(bars.left,bars.top,bars.right,bottom);
+                if(ime.bottom>0){
+                    view.post(()->web.evaluateJavascript(
+                        "(function(){var el=document.activeElement;if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'))el.scrollIntoView({block:'center',behavior:'smooth'});})()",
+                        null
+                    ));
+                }
+                return WindowInsets.CONSUMED;
+            }
+            @SuppressWarnings("deprecation")
+            int left=insets.getSystemWindowInsetLeft();
+            @SuppressWarnings("deprecation")
+            int top=insets.getSystemWindowInsetTop();
+            @SuppressWarnings("deprecation")
+            int right=insets.getSystemWindowInsetRight();
+            @SuppressWarnings("deprecation")
+            int bottom=insets.getSystemWindowInsetBottom();
+            view.setPadding(left,top,right,bottom);
+            @SuppressWarnings("deprecation")
+            WindowInsets consumed=insets.consumeSystemWindowInsets();
+            return consumed;
         });
         setContentView(web);
+        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.R){
+            getWindow().setDecorFitsSystemWindows(false);
+            viewInsetsRequest();
+        }
         WebSettings settings=web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -59,6 +89,10 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(this,"Android");
         web.loadUrl(ROOT+"index.html");
+    }
+    private void viewInsetsRequest(){
+        View decor=getWindow().getDecorView();
+        decor.post(decor::requestApplyInsets);
     }
     void js(String script){runOnUiThread(()->{if(!isDestroyed())web.evaluateJavascript(script,null);});}
     void report(String text,boolean end){js("window.onJob("+JSONObject.quote(text)+","+end+")");}
