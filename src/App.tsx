@@ -480,27 +480,12 @@ function App() {
     </label>
   );
   const dropdown = (k: keyof typeof options) => (
-    <label>
-      {titles[k]}
-      <select
-        value={s[k]}
-        onChange={(e) =>
-          patch({
-            [k]: typeof s[k] === "number" ? +e.target.value : e.target.value,
-            ...(k === "mode" && e.target.value === "Буклет"
-              ? { sides: "По короткому краю", orientation: "Альбомная" }
-              : {}),
-          })
-        }
-      >
-        {options[k].map((v) => (
-          <option key={v} value={v}>
-            {k === "tile" ? `${v} × ${v}` : v}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+  <button type="button" className="row" onClick={() => open(k)}>
+    <span>{titles[k]}</span>
+    <small>{k === "tile" ? `${s[k]} × ${s[k]}` : String(s[k])}</small>
+    <ChevronRight className="chev" />
+  </button>
+);
   const item = (
     icon: LucideIcon,
     label: string,
