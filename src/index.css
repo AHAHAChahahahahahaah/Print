@@ -124,7 +124,7 @@ header .icon {
 }
 .card {
   background: var(--card);
-  border-radius: 28px;
+  border-radius: 36px;
 }
 .preview {
   display: flex;
@@ -688,10 +688,10 @@ progress {
     z-index: 2;
     height: 46svh;
     min-height: 260px;
-    box-shadow: 0 -15px #101114;
+    box-shadow: none;
   }
   .card {
-    border-radius: 23px;
+    border-radius: 36px;
   }
   .filebar {
     height: 59px;
