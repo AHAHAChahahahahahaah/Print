@@ -132,7 +132,7 @@ header .icon {
   position: relative;
   min-height: 0;
   overflow: hidden;
-  background: #1b1d22;
+  background: #17171a;
 }
 .filebar {
   height: clamp(77px, 10vh, 96px);
