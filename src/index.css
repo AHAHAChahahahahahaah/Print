@@ -304,7 +304,7 @@ aside {
 .printer small {
   display: flex;
   align-items: center;
-  color: #5ddb9d;
+  color: #387aff;
   gap: 6px;
   margin-top: 4px;
   font-weight: 520;
@@ -835,9 +835,7 @@ progress {
     position: sticky;
     bottom: 10px;
     z-index: 1;
-    box-shadow:
-      0 12px 0 3px #101114,
-      0 0 0 6px #101114;
+    box-shadow: none;
     font-size: 16px;
   }
     .shade {
