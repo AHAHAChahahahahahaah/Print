@@ -758,6 +758,22 @@ function App() {
         );
     }
   }
+  const PaletteIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 0-4H13a2 2 0 0 1-2-2 2 2 0 0 1 2-2h3a5 5 0 0 0 0-10h-4Z" />
+    <circle cx="8.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none" />
+    <circle cx="15.5" cy="9.5" r="1" fill="currentColor" stroke="none" />
+  </svg>
+);
   const sheetsWord =
     count % 100 >= 11 && count % 100 <= 14
       ? "листов"
@@ -908,17 +924,17 @@ function App() {
           </button>
           <div className="options card">
             <div className="row">
-              <span className="ric" style={{ color: "#74adff" }}>
+              <span className="ric" style={{ color: "#fafaff" }}>
                 <Copy />
               </span>
               <button onClick={() => open("copies")}>Копии</button>
               {stepper}
             </div>
-            {row("range", Files, "#b89afa")}
-            {row("paper", Scan, "#64d3bb")}
-            {row("orientation", RectangleVertical, "#ffb365")}
-            {row("color", Layers, "", "Цветовой режим")}
-            {row("sides", Layers, "#82acff")}
+            {row("range", Files, "#fafaff)}
+            {row("paper", Scan, "#fafaff)}
+            {row("orientation", RectangleVertical, "#fafaff)}
+            {row("color", PaletteIcon, "#fafaff", "Цветовой режим")}
+            {row("sides", Layers, "#fafaff)}
             <button className="row extra" onClick={() => open("more")}>
               <span className="ric">
                 <SlidersHorizontal />
