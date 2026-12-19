@@ -642,6 +642,15 @@ progress {
 }
 @media (max-width: 880px) {
   main {
+    padding-top: var(--sat, 0px);
+  }
+  .shade {
+    place-items: end center;
+    padding: 8px 8px calc(8px + var(--kb, 0px));
+  }
+}
+@media (max-width: 880px) {
+  main {
     width: min(96vw, 620px);
     padding-bottom: 12px;
   }
