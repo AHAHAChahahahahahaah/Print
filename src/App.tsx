@@ -1,4 +1,11 @@
-import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import {
   Printer,
   FolderOpen,
@@ -34,6 +41,7 @@ import {
 import { jsPDF } from "jspdf";
 import { example, load, page, type Page } from "./doc";
 import { defaults, layout, render, sizes, type Settings } from "./layout";
+
 const native = window.Android,
   demo = "HP LaserJet Pro M404dn",
   pdf = "Сохранить как PDF",
@@ -82,6 +90,27 @@ const titles: Record<string, string> = {
   copies: "Копии",
 };
 const initial = { name: "Исландия.pdf", size: "4,2 МБ" };
+
+function PaletteIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 0-4H13a2 2 0 0 1-2-2 2 2 0 0 1 2-2h3a5 5 0 0 0 0-10h-4Z" />
+      <circle cx="8.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none" />
+      <circle cx="15.5" cy="9.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 function IconBtn({
   icon: Icon,
   label,
@@ -380,14 +409,14 @@ function App() {
   ) => <IconBtn {...{ icon, label, action, disabled }} />;
   function row(
     k: keyof Settings,
-    Icon: LucideIcon,
+    Icon: ComponentType<{ className?: string }>,
     tone: string,
     label?: string,
   ) {
     return (
       <button className="row" onClick={() => open(k)}>
         <span className="ric" style={{ color: tone }}>
-          {k === "color" ? <i /> : <Icon />}
+          <Icon />
         </span>
         <span>{label || titles[k]}</span>
         <small>
@@ -758,22 +787,6 @@ function App() {
         );
     }
   }
-  const PaletteIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.9"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 0-4H13a2 2 0 0 1-2-2 2 2 0 0 1 2-2h3a5 5 0 0 0 0-10h-4Z" />
-    <circle cx="8.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
-    <circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none" />
-    <circle cx="15.5" cy="9.5" r="1" fill="currentColor" stroke="none" />
-  </svg>
-);
   const sheetsWord =
     count % 100 >= 11 && count % 100 <= 14
       ? "листов"
@@ -930,11 +943,11 @@ function App() {
               <button onClick={() => open("copies")}>Копии</button>
               {stepper}
             </div>
-            {row("range", Files, "#fafaff)}
-            {row("paper", Scan, "#fafaff)}
-            {row("orientation", RectangleVertical, "#fafaff)}
+            {row("range", Files, "#fafaff")}
+            {row("paper", Scan, "#fafaff")}
+            {row("orientation", RectangleVertical, "#fafaff")}
             {row("color", PaletteIcon, "#fafaff", "Цветовой режим")}
-            {row("sides", Layers, "#fafaff)}
+            {row("sides", Layers, "#fafaff")}
             <button className="row extra" onClick={() => open("more")}>
               <span className="ric">
                 <SlidersHorizontal />
