@@ -124,7 +124,7 @@ header .icon {
 }
 .card {
   background: var(--card);
-  border-radius: 36px;
+  border-radius: 31px;
 }
 .preview {
   display: flex;
@@ -625,7 +625,7 @@ progress {
     width: 95vw;
   }
   .workspace {
-    gap: 16px;
+    gap: 18px;
   }
   .row {
     padding: 0 18px;
@@ -691,7 +691,7 @@ progress {
     box-shadow: none;
   }
   .card {
-    border-radius: 36px;
+    border-radius: 31px;
   }
   .filebar {
     height: 59px;
