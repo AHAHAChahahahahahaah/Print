@@ -1,0 +1,42 @@
+name: Build Print APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+        with:
+          api-level: 35
+          build-tools: 35.0.0
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Build and sign APK
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
+        run: |
+          chmod +x android/build-apk.sh
+          bash android/build-apk.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Print-apk
+          path: dist/Print.apk
