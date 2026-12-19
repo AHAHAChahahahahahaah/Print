@@ -96,7 +96,7 @@ h1 {
 header .icon {
   height: 46px;
   border-radius: 25px;
-  background: #24262c;
+  background: #010102;
 }
 .filebtn {
   padding: 0 21px;
@@ -105,7 +105,7 @@ header .icon {
   font-size: 15px;
 }
 .filebtn svg {
-  color: var(--blue);
+  color: #fafaff;
   width: 21px;
 }
 header .icon {
