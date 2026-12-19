@@ -10,13 +10,13 @@ import android.util.Base64;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsAnimation;
+import android.view.WindowManager;
 import android.webkit.*;
+import android.widget.FrameLayout;
 import java.io.*;
 import java.net.*;
 import java.util.*;
 import org.json.JSONObject;
-import android.view.WindowManager;
-import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
     WebView web;
@@ -38,33 +38,7 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(0xff101114);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            getWindow().setDecorFitsSystemWindows(false);
-        }
-
-        web.setOnApplyWindowInsetsListener((view, insets) -> {
-            applyWebInsets(view, insets);
-            return insets;
-        });
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            web.setWindowInsetsAnimationCallback(
-                new WindowInsetsAnimation.Callback(
-                    WindowInsetsAnimation.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE
-                ) {
-                    @Override
-                    public WindowInsets onProgress(
-                        WindowInsets insets,
-                        List<WindowInsetsAnimation> runningAnimations
-                    ) {
-                        applyWebInsets(web, insets);
-                        return insets;
-                    }
-                }
-            );
-        }
-
-                FrameLayout root = new FrameLayout(this);
+        FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xff101114);
         root.addView(web, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
@@ -164,7 +138,7 @@ public class MainActivity extends Activity {
 
     private void applyWebInsets(View view, WindowInsets insets) {
         if (view == null || insets == null) return;
-        int left, top, right, bottom, imeBottom = 0;
+        int left, top, right, navBottom, imeDelta = 0;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             Insets bars = insets.getInsets(
@@ -174,8 +148,8 @@ public class MainActivity extends Activity {
             left = bars.left;
             top = bars.top;
             right = bars.right;
-            imeBottom = ime.bottom;
-            bottom = Math.max(bars.bottom, ime.bottom);
+            navBottom = bars.bottom;
+            imeDelta = Math.max(0, ime.bottom - bars.bottom);
         } else {
             @SuppressWarnings("deprecation") int l = insets.getSystemWindowInsetLeft();
             @SuppressWarnings("deprecation") int t = insets.getSystemWindowInsetTop();
@@ -184,22 +158,20 @@ public class MainActivity extends Activity {
             left = l;
             top = t;
             right = r;
-            bottom = b;
+            navBottom = b;
         }
 
-        view.setPadding(left, top, right, bottom);
+        view.setPadding(left, top, right, navBottom);
 
         if (web != null) {
             float density = getResources().getDisplayMetrics().density;
-            int kbCss = Math.round(imeBottom / density);
+            int kbCss = Math.round(imeDelta / density);
             int topCss = Math.round(top / density);
-            String scrollJs = imeBottom > 0
-                ? "var el=document.activeElement;if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'))el.scrollIntoView({block:'center'});"
-                : "";
+            int botCss = Math.round(navBottom / density);
             String script =
                 "document.documentElement.style.setProperty('--kb','" + kbCss + "px');"
                 + "document.documentElement.style.setProperty('--sat','" + topCss + "px');"
-                + scrollJs;
+                + "document.documentElement.style.setProperty('--sab','" + botCss + "px');";
             web.post(() -> {
                 if (!isDestroyed()) web.evaluateJavascript(script, null);
             });
