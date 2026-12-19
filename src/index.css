@@ -839,3 +839,40 @@ progress {
     max-width: 55px;
   }
 }
+:root {
+  --sat: 0px;
+  --kb: 0px;
+}
+
+main {
+  padding-top: max(var(--sat), env(safe-area-inset-top, 0px));
+  padding-bottom: max(32px, calc(16px + env(safe-area-inset-bottom, 0px)));
+}
+
+.dialog input,
+.dialog select,
+.dialog textarea {
+  scroll-margin-bottom: 120px;
+}
+
+@media (max-width: 880px) {
+  .shade {
+    align-items: end;
+    justify-items: center;
+    padding: 8px;
+    padding-top: calc(8px + max(var(--sat), env(safe-area-inset-top, 0px)));
+    padding-bottom: calc(12px + var(--kb) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .dialog,
+  .more.dialog {
+    max-height: calc(
+      100dvh - max(var(--sat), env(safe-area-inset-top, 0px)) - var(--kb) -
+        env(safe-area-inset-bottom, 0px) - 24px
+    );
+  }
+
+  .print {
+    bottom: calc(10px + var(--kb) + env(safe-area-inset-bottom, 0px));
+  }
+}
