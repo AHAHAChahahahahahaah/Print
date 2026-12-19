@@ -15,6 +15,7 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 import org.json.JSONObject;
+import android.view.WindowManager;
 
 public class MainActivity extends Activity {
     WebView web;
@@ -63,6 +64,7 @@ public class MainActivity extends Activity {
         }
 
         setContentView(web);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
