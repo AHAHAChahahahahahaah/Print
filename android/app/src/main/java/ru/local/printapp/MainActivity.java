@@ -32,18 +32,20 @@ public class MainActivity extends Activity {
         known=getSharedPreferences("printers",MODE_PRIVATE);
         web=new WebView(this);
         web.setBackgroundColor(0xff101114);
-        web.setOnApplyWindowInsetsListener((view,insets)->{
-            if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.R){
-                Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
-                Insets ime=insets.getInsets(WindowInsets.Type.ime());
-                int bottom=Math.max(bars.bottom,ime.bottom);
-                view.setPadding(bars.left,bars.top,bars.right,bottom);
-                if(ime.bottom>0){
-                    view.post(()->web.evaluateJavascript(
-                        "(function(){var el=document.activeElement;if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'))el.scrollIntoView({block:'center',behavior:'smooth'});})()",
-                        null
-                    ));
+                web.setOnApplyWindowInsetsListener((view, insets) -> {
+            applyWebInsets(view, insets);
+            return insets;
+        });
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            web.setWindowInsetsAnimationCallback(new android.view.WindowInsetsAnimation.Callback(
+                    android.view.WindowInsetsAnimation.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+                @Override
+                public WindowInsets onProgress(WindowInsets insets, List<android.view.WindowInsetsAnimation> runningAnimations) {
+                    applyWebInsets(web, insets);
+                    return insets;
                 }
+            });
+        }
                 return WindowInsets.CONSUMED;
             }
             @SuppressWarnings("deprecation")
@@ -89,6 +91,36 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(this,"Android");
         web.loadUrl(ROOT+"index.html");
+    }
+        private void applyWebInsets(View view, WindowInsets insets) {
+        int top, bottom, left, right, imeBottom = 0;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            Insets ime = insets.getInsets(WindowInsets.Type.ime());
+            left = bars.left;
+            top = bars.top;
+            right = bars.right;
+            imeBottom = ime.bottom;
+            bottom = Math.max(bars.bottom, ime.bottom);
+        } else {
+            @SuppressWarnings("deprecation") int l = insets.getSystemWindowInsetLeft();
+            @SuppressWarnings("deprecation") int t = insets.getSystemWindowInsetTop();
+            @SuppressWarnings("deprecation") int r = insets.getSystemWindowInsetRight();
+            @SuppressWarnings("deprecation") int b = insets.getSystemWindowInsetBottom();
+            left = l; top = t; right = r; bottom = b;
+        }
+        view.setPadding(left, top, right, bottom);
+        float density = getResources().getDisplayMetrics().density;
+        int kbCss = Math.round(imeBottom / density);
+        int topCss = Math.round(top / density);
+        web.evaluateJavascript(
+            "document.documentElement.style.setProperty('--kb','" + kbCss + "px');" +
+            "document.documentElement.style.setProperty('--sat','" + topCss + "px');" +
+            (imeBottom > 0
+                ? "var el=document.activeElement;if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'))el.scrollIntoView({block:'center'});"
+                : ""),
+            null
+        );
     }
     private void viewInsetsRequest(){
         View decor=getWindow().getDecorView();
