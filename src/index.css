@@ -446,7 +446,6 @@ aside {
   padding: 14px 0;
   background: transparent;
   border: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--sub) 22%, transparent);
   border-radius: 0;
   color: var(--sub);
   text-align: left;
