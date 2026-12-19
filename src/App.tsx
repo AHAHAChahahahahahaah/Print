@@ -145,6 +145,7 @@ function App() {
     [pages, update] = useState<Page[]>([]),
     [file, setFile] = useState(initial),
     [modal, open] = useState(""),
+    [subModal, openSub] = useState("");
     [index, jump] = useState(0),
     [zoom, Z] = useState(100),
     [full, F] = useState(false),
