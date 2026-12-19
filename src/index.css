@@ -3,12 +3,12 @@
 :root {
   font-family: "Inter Variable", Arial, sans-serif;
   color-scheme: dark;
-  background: #101114;
-  color: #f6f7fb;
-  --card: #1e2025;
-  --sub: #a4a8b2;
-  --blue: #74adff;
-  --edge: #32343a;
+  background: #010102;
+  color: #fafaff;
+  --card: #17171a;
+  --sub: #99999e;
+  --blue: #387aff;
+  --edge: #3a3a3d;
   --sat: 0px;
   --sab: 0px;
   --kb: 0px;
