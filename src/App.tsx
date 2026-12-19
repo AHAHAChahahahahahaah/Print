@@ -145,7 +145,7 @@ function App() {
     [pages, update] = useState<Page[]>([]),
     [file, setFile] = useState(initial),
     [modal, open] = useState(""),
-    [subModal, openSub] = useState("");
+    [subModal, openSub] = useState(""),
     [index, jump] = useState(0),
     [zoom, Z] = useState(100),
     [full, F] = useState(false),
@@ -223,20 +223,28 @@ function App() {
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        if (modal) {
+        if (subModal) {
+          if (!running) openSub("");
+        } else if (modal) {
           if (!running) open("");
-        } else F(false);
+        } else {
+          F(false);
+        }
       }
-      if (modal || e.target instanceof HTMLInputElement) return;
+      if (modal || subModal || e.target instanceof HTMLInputElement) return;
       if (e.key === "ArrowRight") jump(Math.min(total - 1, pos + 1));
       if (e.key === "ArrowLeft") jump(Math.max(0, pos - 1));
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [total, pos, modal, running]);
+  }, [total, pos, modal, subModal, running]);
   function patch(v: Partial<Settings>) {
     set((old) => ({ ...old, ...v }));
     if ("range" in v || "custom" in v || "up" in v || "mode" in v) jump(0);
+  }
+  function closeAll() {
+    openSub("");
+    open("");
   }
   function log() {
     const a = [
@@ -254,12 +262,12 @@ function App() {
         key,
         JSON.stringify({ ...saved(), [name]: printers[name] }),
       );
-    open("");
+    closeAll();
   }
   async function read(f?: File) {
     if (!f || busy || running) return;
     B(true);
-    open("");
+    closeAll();
     try {
       let p = await load(f);
       update(p);
@@ -314,6 +322,7 @@ function App() {
   }
   async function print() {
     if (!total || busy) return;
+    openSub("");
     open("job");
     stop.current = false;
     R(true);
@@ -481,12 +490,12 @@ function App() {
     </label>
   );
   const dropdown = (k: keyof typeof options) => (
-  <button type="button" className="row" onClick={() => open(k)}>
-    <span>{titles[k]}</span>
-    <small>{k === "tile" ? `${s[k]} × ${s[k]}` : String(s[k])}</small>
-    <ChevronRight className="chev" />
-  </button>
-);
+    <button type="button" className="row" onClick={() => openSub(k)}>
+      <span>{titles[k]}</span>
+      <small>{k === "tile" ? `${s[k]} × ${s[k]}` : String(s[k])}</small>
+      <ChevronRight className="chev" />
+    </button>
+  );
   const item = (
     icon: LucideIcon,
     label: string,
@@ -512,7 +521,7 @@ function App() {
               set(defaults);
               jump(0);
               Z(100);
-              open("");
+              closeAll();
             })}
             {!native &&
               item(FileDown, "Скачать APK для Android", () => {
@@ -520,7 +529,7 @@ function App() {
                 link.href = "./Print.apk";
                 link.download = "Print.apk";
                 link.click();
-                open("");
+                closeAll();
               })}
             {item(Info, "О приложении", () => open("info"))}
           </>
@@ -613,7 +622,7 @@ function App() {
               e.preventDefault();
               if (+go > 0 && +go <= total) {
                 jump(+go - 1);
-                open("");
+                closeAll();
               }
             }}
           >
@@ -737,7 +746,7 @@ function App() {
                 key={v}
                 onClick={() => {
                   patch({ [modal]: v });
-                  if (v !== "Свой диапазон" && v !== "Свой размер") open("");
+                  if (v !== "Свой диапазон" && v !== "Свой размер") closeAll();
                 }}
               >
                 {v}
@@ -954,7 +963,7 @@ function App() {
         <div
           className="shade"
           onClick={() => {
-            if (!running) open("");
+            if (!running) closeAll();
           }}
         >
           <section
@@ -965,7 +974,7 @@ function App() {
           >
             <div className="heading">
               <h2>{titles[modal]}</h2>
-              {!running && btn(X, "Закрыть", () => open(""))}
+              {!running && btn(X, "Закрыть", closeAll)}
             </div>
             <div className="body">{content()}</div>
             {!running &&
@@ -973,11 +982,81 @@ function App() {
                 <button
                   disabled={modal === "range" && !total}
                   className="apply"
-                  onClick={() => open("")}
+                  onClick={closeAll}
                 >
                   Готово
                 </button>
               )}
+          </section>
+        </div>
+      )}
+      {subModal && (
+        <div
+          className="shade"
+          style={{ zIndex: 15 }}
+          onClick={() => {
+            if (!running) openSub("");
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            className={"dialog " + subModal}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="heading">
+              <h2>{titles[subModal]}</h2>
+              {!running && btn(X, "Закрыть", () => openSub(""))}
+            </div>
+            <div className="body">
+              {options[subModal as keyof typeof options]?.map((v) => (
+                <button
+                  key={v}
+                  className={
+                    "item " +
+                    (s[subModal as keyof Settings] === v ? "active" : "")
+                  }
+                  onClick={() => {
+                    patch({
+                      [subModal]: v,
+                      ...(subModal === "mode" && v === "Буклет"
+                        ? { sides: "По короткому краю", orientation: "Альбомная" }
+                        : {}),
+                    });
+                    if (v !== "Свой диапазон" && v !== "Свой размер") openSub("");
+                  }}
+                >
+                  {v}
+                  {s[subModal as keyof Settings] === v && <Check />}
+                </button>
+              ))}
+              {subModal === "range" && s.range === "Свой диапазон" && (
+                <>
+                  <input
+                    autoFocus
+                    value={s.custom}
+                    onChange={(e) => patch({ custom: e.target.value })}
+                    placeholder="1-5, 8, 3"
+                  />
+                  <p>
+                    {total
+                      ? "Порядок ввода сохраняется."
+                      : `Введите номера от 1 до ${pages.length} через запятую или диапазон.`}
+                  </p>
+                </>
+              )}
+              {subModal === "paper" && s.paper === "Свой размер" && (
+                <>
+                  {number("width", "Ширина, мм", 1000, 30)}
+                  {number("height", "Высота, мм", 1000, 30)}
+                </>
+              )}
+            </div>
+            {!running && (
+              <button className="apply" onClick={() => openSub("")}>
+                Готово
+              </button>
+            )}
           </section>
         </div>
       )}
